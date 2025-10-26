@@ -1,0 +1,32 @@
+import numpy as np
+from sklearn.metrics import roc_curve, auc
+
+
+def calculate_metrics(y_true, y_pred, y_score=None):
+
+    y_true = np.array(y_true)
+    y_pred = np.array(y_pred)
+    
+    TP = np.sum((y_true == 1) & (y_pred == 1))
+    TN = np.sum((y_true == 0) & (y_pred == 0))
+    FP = np.sum((y_true == 0) & (y_pred == 1))
+    FN = np.sum((y_true == 1) & (y_pred == 0))
+    
+    precision = TP / (TP + FP) if (TP + FP) != 0 else 0.0
+    
+    recall = TP / (TP + FN) if (TP + FN) != 0 else 0.0
+    
+    f1 = 2 * (precision * recall) / (precision + recall) if (precision + recall) != 0 else 0.0
+    
+    metrics = {
+        'precision': precision,
+        'recall': recall,
+        'f1': f1
+    }
+    
+    if y_score is not None:
+        y_score = np.array(y_score)
+        fpr, tpr, _ = roc_curve(y_true, y_score)
+        metrics['auc'] = auc(fpr, tpr)
+    
+    return metrics
